@@ -295,6 +295,9 @@ select.pill{appearance:none;background:#fff;color:var(--blue-d);border-color:#ff
 .pnr-passenger:last-child{border-bottom:0}
 .pnr-passenger-name{flex:1;min-width:0;font-size:15.5px;font-weight:500}
 .pnr-passenger .pill-status{text-align:right;overflow-wrap:anywhere}
+.pnr-share{width:100%;min-height:50px;margin:14px 0 10px;border:0;border-radius:8px;background:var(--blue);color:#fff;font:inherit;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer}
+.pnr-share:active{transform:scale(.985)}
+.pnr-share svg{width:19px;height:19px;flex:none}
 @media(max-width:380px){.pnr-main{padding:12px 12px 84px;gap:12px}.pnr-main .card,.pnr-result-card{padding-left:14px;padding-right:14px}.pnr-main input{font-size:17px;letter-spacing:1.2px}.pnr-result-card .grid2{column-gap:10px}}
 .detail-head{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:6px}
 .detail-head h2{font-size:17px;font-weight:600;margin-top:8px}
@@ -1698,6 +1701,7 @@ $('pnrBtn').addEventListener('click',async()=>{
   try{
     const d=await post('/api/v1/pnr-details',{pnr});
     if(!d.train_number){box.innerHTML='<div class="msg">No details found for this PNR. It may be invalid, flushed, or not yet generated.</div>';return}
+    const passengerStatuses=(d.passengers||[]).map(p=>String(p.current_status||p.booking_status||p.status||JSON.stringify(p)));
     box.innerHTML=`<div class="card pnr-result-card"><div class="detail-head">
       <span class="code-chip">${esc(d.train_number)}</span>
       <h2>${esc(cleanTrainName(d.train_name||''))}</h2>
@@ -1710,11 +1714,26 @@ $('pnrBtn').addEventListener('click',async()=>{
         <div class="stat"><div class="k">PNR</div><div class="v">${esc(pnr)}</div></div>
       </div>
       <h3 class="sec">Passengers</h3>
-      ${(d.passengers||[]).map((p,i)=>{
-        const st=String(p.current_status||p.booking_status||p.status||JSON.stringify(p));
+      ${passengerStatuses.map((st,i)=>{
         const cls=/CNF|CONFIRM/i.test(st)?'ok':(/WL|WAIT|RAC/i.test(st)?'amber':'late');
         return `<div class="pnr-passenger"><span class="pnr-passenger-name">Passenger ${i+1}</span><span class="pill-status ${cls}">${esc(st)}</span></div>`;
-      }).join('')||'<div class="msg">Passenger details not available.</div>'}</div>`;
+      }).join('')||'<div class="msg">Passenger details not available.</div>'}
+      <button class="pnr-share" id="pnrShare" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.4 10.8 6.8-4M8.4 13.2l6.8 4"/></svg>Share PNR status</button></div>`;
+    $('pnrShare').addEventListener('click',()=>{
+      const from=`${d.boarding_station?.name||''} (${d.boarding_station?.code||''})`;
+      const to=`${d.destination_station?.name||''} (${d.destination_station?.code||''})`;
+      const lines=[
+        `PNR ${pnr} status`,
+        `Train: ${d.train_number} ${cleanTrainName(d.train_name||'')}`,
+        `Date: ${d.doj||'—'}`,
+        `From: ${from}`,
+        `To: ${to}`,
+        `Class: ${d.class||'—'} · Quota: ${d.quota||'—'}`,
+        `Chart: ${d.chart_prepared?'Prepared':'Not prepared'}`,
+        ...passengerStatuses.map((st,i)=>`Passenger ${i+1}: ${st}`)
+      ];
+      shareText(`PNR ${pnr} status`,lines.join('\n'));
+    });
   }catch(e){fail(box,'PNR check failed. Check your connection and try again.')}
   finally{btn.disabled=false;btn.textContent='Check PNR'}
 });
