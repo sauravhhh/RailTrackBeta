@@ -269,11 +269,33 @@ select.pill{appearance:none;background:#fff;color:var(--blue-d);border-color:#ff
 .stn-route .legs::before{content:"";position:absolute;left:6px;top:16px;bottom:16px;border-left:2px solid #7a4a3a}
 .stn-pf{font-size:16.5px;align-self:center;white-space:nowrap}
 /* ---------- pnr ---------- */
-.pnr-main{padding:14px}
+.pnr-main{padding:14px 14px 84px;display:flex;flex-direction:column;gap:14px}
 .pnr-main .card{padding:18px 16px}
-.pnr-main label{font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:7px}
-.pnr-main input{width:100%;border:1px solid #c9cfcb;border-radius:8px;padding:13px;font-size:16px}
-.pnr-main input:focus{border-color:var(--blue)}
+.pnr-form-card{border-radius:12px}
+.pnr-main label{font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:8px}
+.pnr-input-wrap{position:relative}
+.pnr-main input{width:100%;min-height:54px;border:1.5px solid #c9cfcb;border-radius:9px;padding:13px 46px 13px 14px;font-size:18px;font-weight:500;letter-spacing:1.6px;background:#fff;transition:border-color .15s,box-shadow .15s}
+.pnr-main input::placeholder{color:#9aa0a3;font-weight:400;letter-spacing:.8px}
+.pnr-main input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(11,95,165,.14)}
+.pnr-clear{position:absolute;right:5px;top:50%;transform:translateY(-50%)}
+.pnr-help{color:var(--muted);font-size:13px;line-height:1.45;margin-top:9px}
+.pnr-main .findbtn{margin-top:16px;border-radius:8px}
+.pnr-main .findbtn:disabled{opacity:.62;cursor:wait;transform:none}
+.pnr-results{margin-top:0;border-top:0}
+.pnr-results:empty{display:none}
+.pnr-results .msg{border-radius:12px;box-shadow:0 1px 3px rgba(16,42,67,.13),0 4px 14px rgba(16,42,67,.06);padding:26px 18px}
+.pnr-result-card{padding:18px 16px 8px;border-radius:12px}
+.pnr-result-card .detail-head{padding-bottom:14px;margin-bottom:4px}
+.pnr-result-card .detail-head h2{font-size:18px;line-height:1.35;overflow-wrap:anywhere}
+.pnr-result-card .route-line{line-height:1.45;overflow-wrap:anywhere}
+.pnr-result-card .grid2{column-gap:14px}
+.pnr-result-card .stat{padding:11px 2px}
+.pnr-result-card .stat .v{font-size:15px;line-height:1.4}
+.pnr-passenger{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid #eef0ee;background:#fff}
+.pnr-passenger:last-child{border-bottom:0}
+.pnr-passenger-name{flex:1;min-width:0;font-size:15.5px;font-weight:500}
+.pnr-passenger .pill-status{text-align:right;overflow-wrap:anywhere}
+@media(max-width:380px){.pnr-main{padding:12px 12px 84px;gap:12px}.pnr-main .card,.pnr-result-card{padding-left:14px;padding-right:14px}.pnr-main input{font-size:17px;letter-spacing:1.2px}.pnr-result-card .grid2{column-gap:10px}}
 .detail-head{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:6px}
 .detail-head h2{font-size:17px;font-weight:600;margin-top:8px}
 .route-line{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:14px;font-weight:500}
@@ -539,14 +561,14 @@ body{letter-spacing:normal}
 <section id="view-pnr" class="hidden">
 <header class="appbar">
 <button class="iconbtn" data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
-<h1>PNR status</h1>
+<h1>PNR status</h1><em class="beta-pill">BETA</em>
 </header>
-<main class="pnr-main"><div class="card">
+<main class="pnr-main"><div class="card pnr-form-card">
 <label for="pnrQ">10-digit PNR number</label>
-<input id="pnrQ" inputmode="numeric" maxlength="10" placeholder="e.g. 1234567890" autocomplete="off">
+<div class="pnr-input-wrap"><input id="pnrQ" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="e.g. 1234567890" autocomplete="off" aria-describedby="pnrHelp"><button class="clearbtn pnr-clear hidden" id="pnrClear" type="button" aria-label="Clear PNR number">✕</button></div>
+<div class="pnr-help" id="pnrHelp">Enter the 10-digit number from your ticket.</div>
 <button class="findbtn" id="pnrBtn">Check PNR</button>
-<div id="pnrResults" class="results-box"></div>
-</div></main>
+</div><div id="pnrResults" class="results-box pnr-results" aria-live="polite"></div></main>
 </section>
 
 <div id="helperOverlay" class="helper-overlay hidden" role="dialog" aria-modal="true" aria-label="Station Helper"><div class="helper-sheet" id="helperSheet"><div class="helper-sheet-handle" id="helperSheetHandle" aria-hidden="true"></div><div id="helperSheetBody"></div></div></div>
@@ -1670,13 +1692,13 @@ $('stationToClear').addEventListener('click',()=>{
 
 /* ---------- PNR ---------- */
 $('pnrBtn').addEventListener('click',async()=>{
-  const box=$('pnrResults'),pnr=$('pnrQ').value.trim();
-  if(!/^\d{10}$/.test(pnr)){fail(box,'Enter a valid 10-digit PNR number.');return}
-  loading(box);
+  const box=$('pnrResults'),btn=$('pnrBtn'),pnr=$('pnrQ').value.trim();
+  if(!/^\d{10}$/.test(pnr)){fail(box,'Enter a valid 10-digit PNR number.');$('pnrQ').focus();return}
+  btn.disabled=true;btn.textContent='Checking…';loading(box);
   try{
     const d=await post('/api/v1/pnr-details',{pnr});
     if(!d.train_number){box.innerHTML='<div class="msg">No details found for this PNR. It may be invalid, flushed, or not yet generated.</div>';return}
-    box.innerHTML=`<div class="detail-head">
+    box.innerHTML=`<div class="card pnr-result-card"><div class="detail-head">
       <span class="code-chip">${esc(d.train_number)}</span>
       <h2>${esc(cleanTrainName(d.train_name||''))}</h2>
       <div class="route-line"><span class="dot"></span><span>${esc(d.boarding_station?.name||'')} (${esc(d.boarding_station?.code||'')})</span><span class="dash"></span><span>${esc(d.destination_station?.name||'')} (${esc(d.destination_station?.code||'')})</span><span class="dot end"></span></div>
@@ -1691,10 +1713,13 @@ $('pnrBtn').addEventListener('click',async()=>{
       ${(d.passengers||[]).map((p,i)=>{
         const st=String(p.current_status||p.booking_status||p.status||JSON.stringify(p));
         const cls=/CNF|CONFIRM/i.test(st)?'ok':(/WL|WAIT|RAC/i.test(st)?'amber':'late');
-        return `<div class="item" style="cursor:default;padding-left:2px;padding-right:2px"><span style="flex:1">Passenger ${i+1}</span><span class="pill-status ${cls}">${esc(st)}</span></div>`;
-      }).join('')||'<div class="msg">Passenger details not available.</div>'}`;
+        return `<div class="pnr-passenger"><span class="pnr-passenger-name">Passenger ${i+1}</span><span class="pill-status ${cls}">${esc(st)}</span></div>`;
+      }).join('')||'<div class="msg">Passenger details not available.</div>'}</div>`;
   }catch(e){fail(box,'PNR check failed. Check your connection and try again.')}
+  finally{btn.disabled=false;btn.textContent='Check PNR'}
 });
+$('pnrQ').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,10);$('pnrClear').classList.toggle('hidden',!e.target.value)});
+$('pnrClear').addEventListener('click',()=>{$('pnrQ').value='';$('pnrClear').classList.add('hidden');$('pnrResults').innerHTML='';$('pnrQ').focus()});
 $('pnrQ').addEventListener('keydown',e=>{if(e.key==='Enter')$('pnrBtn').click()});
 
 syncAllChips();syncTrainChip();
