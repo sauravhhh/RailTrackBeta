@@ -363,27 +363,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[t
 .hero-route{font-size:17px;color:#e6f2fb;margin-top:9px;overflow-wrap:anywhere}
 .hero-meta{font-size:13.5px;color:#cfe6f7;margin-top:5px;overflow-wrap:anywhere}
 .hero-art{position:absolute;right:-8px;top:34px;width:142px;opacity:.92;z-index:1}
-.hero-glass{position:relative;z-index:2;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:15px 16px 13px;backdrop-filter:blur(4px)}
-.hero-status{display:flex;align-items:center;gap:13px}
-.hero-check{width:42px;height:42px;flex:0 0 42px;border:3px solid #35d46a;border-radius:50%;display:grid;place-items:center;color:#35d46a;font-size:22px;font-weight:800}
-.hero-check.wait{border-color:#cfe6f7;color:#cfe6f7}
-.hero-status-main{flex:1;min-width:0}
-.hero-status-main small{display:block;font-size:13.5px;color:#d8ecfa}
-.hero-status-main b{display:block;font-size:23px;line-height:1.15;overflow-wrap:anywhere}
-.hero-status-main span{font-size:13px;color:#d8ecfa}
-.hero-next{text-align:right;border-left:1px solid rgba(255,255,255,.35);padding-left:13px;max-width:42%}
-.hero-next small{display:block;color:#d8ecfa;font-size:13px;overflow-wrap:anywhere}
-.hero-next b{font-size:19px;white-space:nowrap}
-.hero-tl{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:16px;position:relative;text-align:center}
-.hero-tl::before{content:"";position:absolute;left:16%;right:16%;top:25px;border-top:2px dashed rgba(255,255,255,.55)}
-.hero-tl>div{position:relative;padding:0 3px;min-width:0}
-.hero-tl small{display:block;color:#d8ecfa;font-size:12.5px;height:16px;overflow:hidden}
-.hero-tl i{display:block;width:17px;height:17px;margin:3px auto 6px;border-radius:50%;background:#0a4f8f;border:3px solid #fff;position:relative;z-index:1}
-.hero-tl .done i{background:#35d46a;border-color:#35d46a;color:#fff;font-style:normal;font-size:11px;line-height:12px}
-.hero-tl b{display:block;font-size:14.5px;overflow-wrap:anywhere}
-.hero-tl span{font-size:13px;color:#d8ecfa}
-.detail-actions{background:#0a4f8f;padding:0 12px 14px}
-@media(max-width:380px){.detail-actions{gap:6px;padding-left:10px;padding-right:10px}.detail-actions .pill{font-size:13px;padding:8px 6px}.helper-pill{flex:1 1 52%}#detailShare{flex:1 1 38%}.hero-train{padding-right:92px}.hero-art{width:112px;top:48px}.hero-name{font-size:23px}.hero-route{font-size:15.5px}.hero-status-main b{font-size:20px}.hero-next b{font-size:16px}.detail-hero{padding-left:13px;padding-right:13px}}
+@media(max-width:380px){.detail-actions{gap:6px;padding-left:10px;padding-right:10px}.detail-actions .pill{font-size:13px;padding:8px 6px}.helper-pill{flex:1 1 52%}#detailShare{flex:1 1 38%}.hero-train{padding-right:92px}.hero-art{width:112px;top:48px}.hero-name{font-size:23px}.hero-route{font-size:15.5px}.detail-hero{padding-left:13px;padding-right:13px}}
 
 
 /* ---------- home hero (image UI) ---------- */
@@ -408,7 +388,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[t
 body{letter-spacing:.1px}
 .result-row,.stn-row{padding:16px}
 .rr-name,.stn-name{font-weight:600;letter-spacing:.1px}
-.rr-times,.stn-times,.stop .sch,.stop .exp,.hero-next b,.hero-tl span{font-variant-numeric:tabular-nums}
+.rr-times,.stn-times,.stop .sch,.stop .exp{font-variant-numeric:tabular-nums}
 .appbar{box-shadow:0 2px 10px rgba(8,61,109,.25)}
 .filterbar,.pillbar,.detail-actions{box-shadow:0 4px 14px rgba(8,61,109,.18)}
 .filterbar button,.pill{min-height:44px}
@@ -533,7 +513,6 @@ body{letter-spacing:.1px}
 <div class="hero-meta" id="detailMeta"></div>
 <h1 id="detailTitle" class="hidden">Train</h1>
 </div>
-<div class="hero-glass" id="detailHeroStatus"></div>
 </div>
 <div class="pillbar detail-actions">
 <select class="pill" id="detailDay" aria-label="Journey day"><option value="0">Today</option><option value="1">Tomorrow</option><option value="-1">Yesterday</option></select>
@@ -1317,32 +1296,6 @@ function renderHero(num,offset,s,stops,lv,curIdx,livePending){
   $('detailRoute').textContent=origin&&dest?((origin.name||origin.code)+' → '+(dest.name||dest.code)):'';
   const meta=[heroDays(s),detailState.classes&&detailState.classes.length?detailState.classes.map(classLabel).join(' · '):'',s.type||''].filter(Boolean);
   $('detailMeta').textContent=meta.join(' • ');
-  const liveByCode={};(lv?lv.rows:[]).forEach(r=>{liveByCode[r.code]=r});
-  const showLive=!!(lv&&lv.running&&curIdx>=0);
-  const cur=showLive?stops[curIdx]:null;
-  const next=showLive?stops[curIdx+1]:null;
-  const curRow=cur?liveByCode[String(cur.code).toUpperCase()]:null;
-  const departed=!!(lv&&(lv.departed||(curRow&&curRow.departed)));
-  const expTime=(st,arr)=>{
-    if(!st)return '';
-    const r=liveByCode[String(st.code).toUpperCase()];
-    if(showLive&&r)return fmt12(arr?(r.expArr||addMins(st.arr_time,r.dArr)):(r.expDep||addMins(st.dep_time,r.dDep)));
-    return fmt12(arr?st.arr_time:st.dep_time);
-  };
-  const d=new Date();d.setDate(d.getDate()+offset);
-  const dateTxt=d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
-  let statusHtml;
-  if(showLive&&cur){
-    statusHtml=`<div class="hero-status"><div class="hero-check">✓</div><div class="hero-status-main"><small>${departed?'Departed':'At station'}</small><b>${esc(cur.name||cur.code)}</b><span>${esc(dateTxt)}${expTime(cur,!departed)?', '+esc(expTime(cur,!departed)):''} · <span class="rel-upd">${esc(relUpdated(lv.updatedTs))}</span></span></div>${next?`<div class="hero-next"><small>Next: ${esc(next.name||next.code)}</small><b>${esc(expTime(next,true))}</b></div>`:''}</div>`;
-  }else{
-    statusHtml=`<div class="hero-status"><div class="hero-check wait">…</div><div class="hero-status-main"><small>${livePending?'Loading live status':'Live status not available'}</small><b>${esc(origin?(origin.name||origin.code):'')}</b><span>${esc(dateTxt)} · Showing scheduled timetable</span></div>${dest?`<div class="hero-next"><small>Destination</small><b>${esc(expTime(dest,true))}</b></div>`:''}</div>`;
-  }
-  const a=showLive&&cur?cur:origin;
-  const b=showLive&&next?next:(stops[1]||dest);
-  const c=dest;
-  const point=(st,label,cls,time)=>st?`<div class="${cls}"><small>${esc(label)}</small><i>${cls==='done'?'✓':''}</i><b>${esc(st.name||st.code)}</b><span>${esc(time||'')}</span></div>`:'<div></div>';
-  const tl=`<div class="hero-tl">${point(a,showLive?(departed?'Departed':'At'):'Starts',showLive?'done':'',expTime(a,showLive&&!departed))}${point(b,showLive?'Arriving':'Next','',expTime(b,true))}${point(c,'Destination','',expTime(c,true))}</div>`;
-  $('detailHeroStatus').innerHTML=statusHtml+tl;
 }
 function renderDetail(num,offset,s,lv,livePending){
     const stops=(s.stations||[]).filter(st=>st.is_stop!==false);
@@ -1516,7 +1469,6 @@ async function openTrain(num,dayOffset,seg){
   $('detailNumChip').textContent=String(num);
   $('detailName').textContent=localName||'Loading…';
   $('detailRoute').textContent='';$('detailMeta').textContent='';
-  $('detailHeroStatus').innerHTML='<div class="hero-status"><div class="hero-check wait">…</div><div class="hero-status-main"><small>Loading</small><b>Train '+esc(num)+'</b><span>Fetching schedule and live status</span></div></div>';
   $('coachPanel').classList.add('hidden');
   detailHelperStops=[];detailHelperIdx=0;detailHelperManual=false;renderDetailHelper();
   const d=new Date();d.setDate(d.getDate()+offset);
