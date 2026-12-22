@@ -21,8 +21,9 @@ html{scroll-behavior:smooth}
 body{font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;background:#d9dbd8;color:var(--ink);font-size:15px;line-height:1.35;-webkit-font-smoothing:antialiased}
 .wrap{overflow-x:hidden;max-width:430px;margin:0 auto;position:relative;background:var(--bg);min-height:100vh;min-height:100dvh;box-shadow:0 0 24px rgba(0,0,0,.28)}
 .hidden{display:none!important}
-button{font:inherit;cursor:pointer}
-input{font:inherit;outline:none;color:var(--ink)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+input{outline:none;color:var(--ink)}
 /* ---------- headers ---------- */
 .appbar{position:sticky;top:0;z-index:60;background:var(--blue);color:#fff;display:flex;align-items:center;gap:6px;padding:0 8px;min-height:60px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .appbar h1{font-size:20px;font-weight:500;letter-spacing:.2px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:8px}
@@ -335,6 +336,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[t
 .detail-actions{padding-top:8px;row-gap:8px}
 .detail-actions .pill{flex:1 1 0;padding:9px 6px}
 .detail-actions select.pill{flex:1.3 1 0}
+.dialog-cal.detail-cal{padding:8px 20px 18px}
 .detail-actions .helper-pill{flex:1.6 1 0;min-height:40px;padding:8px 8px;font-size:14.5px}
 .helper-pill{flex:1 1 150px;background:#fff;color:var(--blue-d);border-color:#fff;font-weight:700}
 .helper-btn-wrap{padding:12px 14px;background:#f4f4f2}
@@ -354,8 +356,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[t
 .hero-top .iconbtn{margin-left:-10px}
 .hero-logo{width:42px;height:42px;border-radius:10px;background:#fff;padding:3px;object-fit:contain}
 .hero-brand{flex:1;min-width:0;line-height:1.15}
-.hero-brand b{font-size:23px;letter-spacing:.2px}
-.beta-pill{display:inline-block;vertical-align:3px;margin-left:7px;background:#ffb300;color:#3a2a00;font-size:10.5px;font-weight:800;letter-spacing:.8px;border-radius:999px;padding:2px 7px}
+.hero-brand b{font-size:23px;font-weight:500;letter-spacing:.2px}
+.beta-pill{display:inline-block;vertical-align:3px;margin-left:7px;background:#ffb300;color:#3a2a00;font-size:10.5px;font-weight:700;letter-spacing:.8px;border-radius:999px;padding:2px 7px}
 .hero-brand span{display:block;font-size:12.5px;color:#cfe6f7}
 .hero-art{position:absolute;right:-8px;top:34px;width:142px;opacity:.92;z-index:1}
 @media(max-width:380px){.detail-actions{gap:6px;padding-left:10px;padding-right:10px}.detail-actions .pill{font-size:13.5px;padding:8px 4px}.detail-actions .pill svg{width:15px;height:15px}}
@@ -367,12 +369,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[t
 .home-hero::after{content:"";position:absolute;right:-80px;top:-90px;width:250px;height:250px;border-radius:50%;background:rgba(255,255,255,.08)}
 .home-hero .hero-top{z-index:3}
 .home-hero-title{position:relative;z-index:2;margin-top:22px;padding-right:112px;min-height:96px}
-.home-hero-title h1{font-size:31px;line-height:1.08;font-weight:800;letter-spacing:-.4px}
+.home-hero-title h1{font-size:31px;line-height:1.08;font-weight:700;letter-spacing:0}
 .home-hero-title p{margin-top:8px;color:#d8ecfa;font-size:14.5px;line-height:1.45}
 .home-hero .hero-art{top:74px;right:-10px;width:150px}
 .home-main{position:relative;z-index:3;margin-top:-58px;padding-top:0}
 #view-home .card{background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.75);border-radius:16px;box-shadow:0 8px 24px rgba(8,61,109,.16);backdrop-filter:blur(8px)}
-.home-card-label{display:flex;align-items:center;gap:8px;color:var(--blue-d);font-size:12.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;margin-bottom:10px}
+.home-card-label{display:flex;align-items:center;gap:8px;color:var(--blue-d);font-size:12.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px}
 .home-card-label::after{content:"";flex:1;border-top:1px solid #d7e6f3}
 #view-home .explore-card{border-radius:16px;box-shadow:0 8px 24px rgba(8,61,109,.13)}
 #view-home .history-card{border-radius:16px}
@@ -380,9 +382,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[t
 @media(max-width:380px){.home-hero{padding-left:13px;padding-right:13px;padding-bottom:68px}.home-hero-title{padding-right:88px;margin-top:18px}.home-hero-title h1{font-size:27px}.home-hero-title p{font-size:13.5px}.home-hero .hero-art{width:116px;top:88px}.home-main{margin-top:-52px}}
 
 /* ---------- fine tune polish ---------- */
-body{letter-spacing:.1px}
+body{letter-spacing:normal}
 .result-row,.stn-row{padding:16px}
-.rr-name,.stn-name{font-weight:600;letter-spacing:.1px}
+.rr-name,.stn-name{font-weight:400;letter-spacing:normal}
 .rr-times,.stn-times,.stop .sch,.stop .exp{font-variant-numeric:tabular-nums}
 .appbar{box-shadow:0 2px 10px rgba(8,61,109,.25)}
 .filterbar,.pillbar,.detail-actions{box-shadow:0 4px 14px rgba(8,61,109,.18)}
@@ -395,7 +397,7 @@ body{letter-spacing:.1px}
 .ac{border-radius:12px;box-shadow:0 12px 28px rgba(8,61,109,.22)}
 .ac-item{padding:13px 15px}
 .code-chip{border-radius:7px;padding:4px 9px}
-.station-row input,.search-row input{font-weight:500}
+.station-row input,.search-row input{font-weight:400}
 .dialog-card{border-radius:16px}
 .toast{border-radius:12px;padding:13px 18px}
 .statusbar{box-shadow:0 -6px 22px rgba(8,61,109,.2)}
@@ -500,7 +502,7 @@ body{letter-spacing:.1px}
 <button class="iconbtn" data-menu aria-label="More options"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></button>
 </header>
 <div class="pillbar detail-actions">
-<select class="pill" id="detailDay" aria-label="Journey day"><option value="0">Today</option><option value="1">Tomorrow</option><option value="-1">Yesterday</option></select>
+<select class="pill" id="detailDay" aria-label="Journey date"><option value="0">Today</option><option value="1">Tomorrow</option><option value="-1">Yesterday</option><option value="calendar">Choose date…</option></select>
 <button class="pill" id="detailShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.4 10.8 6.8-4M8.4 13.2l6.8 4"/></svg>Share</button>
 <button class="pill helper-pill" id="detailHelperBtn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>Station Helper</button>
 </div>
@@ -1408,21 +1410,23 @@ function renderDetail(num,offset,s,lv,livePending){
       },30000);
     }else if(livePending){
       title.textContent='Loading live status…';title.className='st-title';
-      sub.textContent='Showing scheduled timetable';
+      sub.textContent='Showing scheduled timetable · '+detailDateLabel(datePlus(offset));
     }else if(lv&&!lv.running){
       title.textContent=offset>0?'Not started yet':'Live status not available';title.className='st-title';
-      sub.textContent='Showing scheduled timetable';
+      sub.textContent='Showing scheduled timetable · '+detailDateLabel(datePlus(offset));
     }else{
       title.textContent='Live status not available';title.className='st-title';
-      sub.textContent='Showing scheduled timetable';
+      sub.textContent='Showing scheduled timetable · '+detailDateLabel(datePlus(offset));
     }
 
 }
 
 async function openTrain(num,dayOffset,seg){
-  const offset=dayOffset!==undefined?dayOffset:parseInt($('detailDay').value||'0',10);
+  let offset=dayOffset!==undefined?dayOffset:parseInt($('detailDay').value||'0',10);
+  if(!Number.isFinite(offset))offset=(detailState&&Number.isFinite(detailState.offset))?detailState.offset:0;
   const seq=++detailLoadSeq;
-  detailState={num:String(num),offset,seg:seg||(detailState&&detailState.num===String(num)?detailState.seg:null),classes:classesByTrain[String(num)]||[]};
+  detailState={num:String(num),offset,date:datePlus(offset),seg:seg||(detailState&&detailState.num===String(num)?detailState.seg:null),classes:classesByTrain[String(num)]||[]};
+  syncDetailDay(offset);
   $('statusBar').classList.remove('open','closed');$('statusBar').style.transform='';$('statusReopen').classList.add('hidden');statusOpenedAt=Date.now();
   renderDetailClasses();
   clearInterval(detailTick);
@@ -1459,7 +1463,50 @@ async function openTrain(num,dayOffset,seg){
   if(seq!==detailLoadSeq||!detailState||detailState.num!==String(num))return;
   renderDetail(num,offset,schedule,lv,false);
 }
-$('detailDay').addEventListener('change',()=>{if(detailState)openTrain(detailState.num,parseInt($('detailDay').value,10))});
+function detailDateLabel(dateStr){
+  const d=new Date(dateStr+'T12:00:00');
+  const opts={day:'numeric',month:'short'};
+  if(d.getFullYear()!==new Date().getFullYear())opts.year='numeric';
+  return d.toLocaleDateString('en-IN',opts);
+}
+function syncDetailDay(offset){
+  const sel=$('detailDay');if(!sel)return;
+  let custom=sel.querySelector('option[data-custom-date]');
+  if(offset>=-1&&offset<=1){
+    if(custom)custom.remove();
+    sel.value=String(offset);
+    return;
+  }
+  const dateStr=datePlus(offset);
+  if(!custom){
+    custom=document.createElement('option');
+    custom.dataset.customDate='1';
+    sel.insertBefore(custom,sel.querySelector('option[value="calendar"]'));
+  }
+  custom.value=String(offset);
+  custom.textContent=detailDateLabel(dateStr);
+  sel.value=String(offset);
+}
+$('detailDay').addEventListener('change',()=>{
+  if(!detailState)return;
+  const val=$('detailDay').value;
+  if(val!=='calendar'){openTrain(detailState.num,parseInt(val,10));return}
+  const prevOffset=detailState.offset;
+  syncDetailDay(prevOffset);
+  openDialog('Choose journey date',[],null,()=>false,
+    `<div class="dialog-cal detail-cal"><input type="date" id="detailCalInput" value="${esc(detailState.date||today())}" aria-label="Choose journey date"><button type="button" id="detailCalOk">OK</button></div>`);
+  const input=$('detailCalInput'),ok=$('detailCalOk');
+  if(input)input.focus();
+  if(ok)ok.addEventListener('click',()=>{
+    const picked=input&&input.value;
+    if(!picked)return;
+    const pickedDate=new Date(picked+'T12:00:00');
+    const todayDate=new Date(today()+'T12:00:00');
+    const offset=Math.round((pickedDate-todayDate)/86400000);
+    closeDialog();
+    openTrain(detailState.num,offset);
+  });
+});
 
 $('refreshBtn').addEventListener('click',async()=>{
   if(!detailState)return;
