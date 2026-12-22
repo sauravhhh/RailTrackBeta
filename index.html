@@ -414,7 +414,6 @@ body{letter-spacing:normal}
 <section id="view-home">
 <header class="home-hero">
 <div class="hero-top">
-<button class="iconbtn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <img class="hero-logo" src="icon-v2-192.png" alt="">
 <div class="hero-brand"><b>RailTrack</b><em class="beta-pill">BETA</em><span>Indian Rail Journeys</span></div>
 <button class="iconbtn" id="micBtn" aria-label="Voice search"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15z"/><path d="M19 11a7 7 0 0 1-14 0H3.5a8.5 8.5 0 0 0 7 8.4V22h3v-2.6a8.5 8.5 0 0 0 7-8.4H19z"/></svg></button>
@@ -634,7 +633,6 @@ document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',(
 /* drawer */
 const openDrawer=()=>$('drawer').classList.remove('hidden');
 const closeDrawer=()=>$('drawer').classList.add('hidden');
-$('menuBtn').addEventListener('click',openDrawer);
 document.querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',openDrawer));
 $('drawer').addEventListener('click',e=>{if(e.target.id==='drawer')closeDrawer()});
 document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>{
