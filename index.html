@@ -637,10 +637,10 @@ const fmtDur=v=>{
   if(!m||(!m[1]&&!m[2]))return String(v);
   return (m[1]?m[1]+'hr ':'')+(m[2]?m[2]+'min':'');
 };
-async function shareText(title,text){
+async function shareText(title,text,includeUrl=true){
   try{
-    if(navigator.share){await navigator.share({title,text,url:location.href});return}
-    await navigator.clipboard.writeText(text+' '+location.href);toast('Copied to clipboard');
+    if(navigator.share){await navigator.share(includeUrl?{title,text,url:location.href}:{title,text});return}
+    await navigator.clipboard.writeText(includeUrl?text+' '+location.href:text);toast('Copied to clipboard');
   }catch(e){if(e&&e.name!=='AbortError')toast('Share not available')}
 }
 
@@ -1723,16 +1723,22 @@ $('pnrBtn').addEventListener('click',async()=>{
       const from=`${d.boarding_station?.name||''} (${d.boarding_station?.code||''})`;
       const to=`${d.destination_station?.name||''} (${d.destination_station?.code||''})`;
       const lines=[
-        `PNR ${pnr} status`,
-        `Train: ${d.train_number} ${cleanTrainName(d.train_name||'')}`,
+        '*PNR Status*',
+        '',
+        `PNR: ${pnr}`,
+        `Train: ${d.train_number} ${cleanTrainName(d.train_name||'')}`.trim(),
+        `Journey: ${from} → ${to}`,
         `Date: ${d.doj||'—'}`,
-        `From: ${from}`,
-        `To: ${to}`,
         `Class: ${d.class||'—'} · Quota: ${d.quota||'—'}`,
         `Chart: ${d.chart_prepared?'Prepared':'Not prepared'}`,
-        ...passengerStatuses.map((st,i)=>`Passenger ${i+1}: ${st}`)
+        '',
+        '*Passengers*',
+        ...(passengerStatuses.length?passengerStatuses.map((st,i)=>`${i+1}. ${st}`):['Not available']),
+        '',
+        'Check on RailTrack Beta:',
+        'https://sauravhhh.com/RailTrackBeta/'
       ];
-      shareText(`PNR ${pnr} status`,lines.join('\n'));
+      shareText('PNR Status',lines.join('\n'),false);
     });
   }catch(e){fail(box,'PNR check failed. Check your connection and try again.')}
   finally{btn.disabled=false;btn.textContent='Check PNR'}
