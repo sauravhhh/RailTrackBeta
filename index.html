@@ -355,15 +355,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[t
 .hero-brand b{font-size:23px;letter-spacing:.2px}
 .beta-pill{display:inline-block;vertical-align:3px;margin-left:7px;background:#ffb300;color:#3a2a00;font-size:10.5px;font-weight:800;letter-spacing:.8px;border-radius:999px;padding:2px 7px}
 .hero-brand span{display:block;font-size:12.5px;color:#cfe6f7}
-.hero-train{position:relative;z-index:2;margin-top:16px;min-height:104px;padding-right:118px}
-.hero-numrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hero-train{position:relative;z-index:2;margin-top:14px;padding-right:104px}
+.hero-numrow{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
 .hero-num{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#083d6d;font-weight:800;font-size:17px;border-radius:9px;padding:6px 11px}
 .hero-num svg{width:18px;height:18px}
-.hero-name{font-size:27px;font-weight:800;line-height:1.12;overflow-wrap:anywhere}
-.hero-route{font-size:17px;color:#e6f2fb;margin-top:9px;overflow-wrap:anywhere}
-.hero-meta{font-size:13.5px;color:#cfe6f7;margin-top:5px;overflow-wrap:anywhere}
+.hero-name{font-size:25px;font-weight:800;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hero-art{position:absolute;right:-8px;top:34px;width:142px;opacity:.92;z-index:1}
-@media(max-width:380px){.detail-actions{gap:6px;padding-left:10px;padding-right:10px}.detail-actions .pill{font-size:13px;padding:8px 6px}.helper-pill{flex:1 1 52%}#detailShare{flex:1 1 38%}.hero-train{padding-right:92px}.hero-art{width:112px;top:48px}.hero-name{font-size:23px}.hero-route{font-size:15.5px}.detail-hero{padding-left:13px;padding-right:13px}}
+@media(max-width:380px){.detail-actions{gap:6px;padding-left:10px;padding-right:10px}.detail-actions .pill{font-size:13px;padding:8px 6px}.helper-pill{flex:1 1 52%}#detailShare{flex:1 1 38%}.hero-train{padding-right:84px}.hero-art{width:112px;top:48px}.hero-name{font-size:22px}.detail-hero{padding-left:13px;padding-right:13px}}
 
 
 /* ---------- home hero (image UI) ---------- */
@@ -509,8 +507,6 @@ body{letter-spacing:.1px}
 <svg class="hero-art" viewBox="0 0 180 110" fill="none" stroke="#bfe0f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 78 L58 34 Q64 26 76 26 L150 26 Q166 26 168 44 L170 78"/><path d="M18 78 H170 M28 92 H164"/><path d="M58 34 L48 78 M92 26 V78 M128 26 V78"/><rect x="66" y="36" width="18" height="16" rx="3"/><rect x="100" y="36" width="20" height="16" rx="3"/><rect x="134" y="36" width="22" height="16" rx="3"/><circle cx="42" cy="66" r="5"/><circle cx="72" cy="66" r="5"/><path d="M8 100 L44 84 M172 100 L136 84 M44 92 H136"/></svg>
 <div class="hero-train">
 <div class="hero-numrow"><span class="hero-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M9 20l-2 2M15 20l2 2"/></svg><span id="detailNumChip">Train</span></span><span class="hero-name" id="detailName">Loading…</span></div>
-<div class="hero-route" id="detailRoute"></div>
-<div class="hero-meta" id="detailMeta"></div>
 <h1 id="detailTitle" class="hidden">Train</h1>
 </div>
 </div>
@@ -1280,22 +1276,24 @@ async function fetchSchedule(num){
   throw err||new Error('schedule failed');
 }
 
-function heroDays(s){
-  const bits=s&&s.departure_days;
-  if(typeof bits!=='number')return '';
-  if(bits===127)return 'Daily';
-  const names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-  const on=names.filter((_,i)=>((bits>>i)&1)===1);
-  return on.length?on.join(' '):'';
+function shortHeroName(name,stops){
+  let n=cleanTrainName(name);
+  const parts=n.split(/\s+[-\u2013\u2014]\s+/);
+  if(parts.length>1&&parts[parts.length-1].trim().length>=4)n=parts[parts.length-1].trim();
+  const ends=[stops&&stops[0],stops&&stops[stops.length-1]];
+  for(const st of ends){
+    const label=st&&(st.name||'');
+    if(label&&n.toLowerCase().startsWith(label.toLowerCase()+' '))n=n.slice(label.length).trim();
+  }
+  n=n.replace(/^(?:junction|jn)\s+/i,'').trim();
+  return n||cleanTrainName(name);
 }
 function renderHero(num,offset,s,stops,lv,curIdx,livePending){
-  const name=cleanTrainName(s.train_name)||'Train '+num;
+  const full=cleanTrainName(s.train_name)||'Train '+num;
   $('detailNumChip').textContent=s.train_number||num;
-  $('detailName').textContent=name;
-  const origin=stops[0],dest=stops[stops.length-1];
-  $('detailRoute').textContent=origin&&dest?((origin.name||origin.code)+' → '+(dest.name||dest.code)):'';
-  const meta=[heroDays(s),detailState.classes&&detailState.classes.length?detailState.classes.map(classLabel).join(' · '):'',s.type||''].filter(Boolean);
-  $('detailMeta').textContent=meta.join(' • ');
+  const el=$('detailName');
+  el.textContent=shortHeroName(full,stops);
+  el.title=full;
 }
 function renderDetail(num,offset,s,lv,livePending){
     const stops=(s.stations||[]).filter(st=>st.is_stop!==false);
@@ -1468,7 +1466,7 @@ async function openTrain(num,dayOffset,seg){
   $('detailTitle').textContent=localName?String(num)+' - '+localName:String(num);
   $('detailNumChip').textContent=String(num);
   $('detailName').textContent=localName||'Loading…';
-  $('detailRoute').textContent='';$('detailMeta').textContent='';
+  
   $('coachPanel').classList.add('hidden');
   detailHelperStops=[];detailHelperIdx=0;detailHelperManual=false;renderDetailHelper();
   const d=new Date();d.setDate(d.getDate()+offset);
